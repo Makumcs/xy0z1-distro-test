@@ -1,0 +1,49 @@
+name: build-iso
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/void-linux/void-glibc-full:latest
+      options: --privileged
+    steps:
+      - name: Prepare Void build host
+        run: |
+          xbps-install -Syu xbps || true
+          xbps-install -Syu
+          xbps-install -y git make bash xorriso squashfs-tools dosfstools mtools grub-x86_64-efi kmod
+
+      - name: Get void-mklive
+        run: git clone --depth 1 https://github.com/void-linux/void-mklive /mklive
+
+      - name: Build ISO
+        working-directory: /mklive
+        run: |
+          R=https://repo-default.voidlinux.org/current
+          PKGS="void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree \
+            labwc Waybar rofi kitty pcmanfm-qt greetd tuigreet swaybg swaylock mako \
+            dbus elogind polkit NetworkManager network-manager-applet \
+            pipewire wireplumber alsa-pipewire bluez \
+            mesa-dri mesa-vulkan-intel mesa-vulkan-radeon vulkan-loader linux-firmware \
+            steam gamescope MangoHud mesa-dri-32bit vulkan-loader-32bit \
+            sudo bash-completion ufw"
+          ./mklive.sh -a x86_64 \
+            -r $R -r $R/nonfree -r $R/multilib -r $R/multilib/nonfree \
+            -p "$PKGS" \
+            -S "dbus elogind polkitd NetworkManager greetd" \
+            -T "xy0z1" \
+            -o /mklive/xy0z1-x86_64.iso
+          sha256sum xy0z1-x86_64.iso > xy0z1-x86_64.iso.sha256
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: xy0z1-iso
+          path: |
+            /mklive/xy0z1-x86_64.iso
+            /mklive/xy0z1-x86_64.iso.sha256
