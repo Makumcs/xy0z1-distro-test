@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   iso:
     runs-on: ubuntu-latest
@@ -25,19 +28,8 @@ jobs:
         working-directory: /mklive
         run: |
           R=https://repo-default.voidlinux.org/current
-          PKGS="void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree \
-            labwc Waybar rofi kitty pcmanfm-qt greetd tuigreet swaybg swaylock mako \
-            dbus elogind polkit NetworkManager network-manager-applet \
-            pipewire wireplumber alsa-pipewire bluez \
-            mesa-dri mesa-vulkan-intel mesa-vulkan-radeon vulkan-loader linux-firmware \
-            steam gamescope MangoHud mesa-dri-32bit vulkan-loader-32bit \
-            sudo bash-completion ufw"
-          ./mklive.sh -a x86_64 \
-            -r $R -r $R/nonfree -r $R/multilib -r $R/multilib/nonfree \
-            -p "$PKGS" \
-            -S "dbus elogind polkitd NetworkManager greetd" \
-            -T "xy0z1" \
-            -o /mklive/xy0z1-x86_64.iso
+          PKGS="void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree labwc Waybar rofi kitty pcmanfm-qt greetd tuigreet swaybg swaylock mako dbus elogind polkit NetworkManager network-manager-applet pipewire wireplumber alsa-pipewire bluez mesa-dri mesa-vulkan-intel mesa-vulkan-radeon vulkan-loader linux-firmware steam gamescope MangoHud mesa-dri-32bit vulkan-loader-32bit sudo bash-completion ufw"
+          ./mklive.sh -a x86_64 -r $R -r $R/nonfree -r $R/multilib -r $R/multilib/nonfree -p "$PKGS" -S "dbus elogind polkitd NetworkManager greetd" -T "xy0z1" -o /mklive/xy0z1-x86_64.iso
           sha256sum xy0z1-x86_64.iso > xy0z1-x86_64.iso.sha256
 
       - name: Upload ISO
